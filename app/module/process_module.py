@@ -61,12 +61,11 @@ class ProcessModule:
         else:
             open_new = True
             try:
-                # process = psutil.Popen(path)
-                subprocess_proc = subprocess.Popen([path])
+                subprocess_proc = await asyncio.create_subprocess_exec(path)
                 await asyncio.sleep(2)  # Đợi một chút để mt5 khởi động
                 process = psutil.Process(subprocess_proc.pid)
             except Exception as e:
-                raise Exception(f"Failed to open program {path}: {e!s}")
+                raise RuntimeError(f"Failed to open program {path}: {e!s}") from e
 
         assert process is not None
 
@@ -161,13 +160,13 @@ class ProcessModule:
                     program_name,
                 ]
                 if show_terminal:
-                    subprocess_proc = subprocess.Popen(
-                        command,
+                    subprocess_proc = await asyncio.create_subprocess_exec(
+                        *command,
                         creationflags=subprocess.CREATE_NEW_CONSOLE,
                     )
                 else:
-                    subprocess_proc = subprocess.Popen(
-                        command,
+                    subprocess_proc = await asyncio.create_subprocess_exec(
+                        *command,
                         creationflags=subprocess.CREATE_NO_WINDOW,
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
@@ -175,7 +174,9 @@ class ProcessModule:
                 await asyncio.sleep(2)  # Đợi một chút để py khởi động
                 process = psutil.Process(subprocess_proc.pid)
             except Exception as e:
-                raise Exception(f"Failed to start program {program_name}: {e!s}")
+                raise RuntimeError(
+                    f"Failed to start program {program_name}: {e!s}"
+                ) from e
 
         return {
             "open_new": open_new,
@@ -229,4 +230,4 @@ class ProcessModule:
             proc.terminate()
             proc.wait(timeout=5)
         except Exception as e:
-            raise Exception(f"Failed to stop program with PID {pid}: {e!s}")
+            raise RuntimeError(f"Failed to stop program with PID {pid}: {e!s}") from e
