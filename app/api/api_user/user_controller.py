@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,8 +16,8 @@ user_service = UserService()
 async def user_pagination(
     page: int,
     limit: int,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await user_service.user_pagination(
         db=db,
@@ -28,8 +28,8 @@ async def user_pagination(
 
 @user_controller.get("/list")
 async def user_list(
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await user_service.user_list(
         db=db,
@@ -39,8 +39,8 @@ async def user_list(
 @user_controller.get("/detail/{user_id}")
 async def user_detail(
     user_id: int,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await user_service.user_detail(
         db=db,
@@ -51,8 +51,8 @@ async def user_detail(
 @user_controller.post("/create")
 async def user_create(
     body: UserCreateBody,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await user_service.user_create(
         db=db,
@@ -64,8 +64,8 @@ async def user_create(
 async def user_update(
     user_id: int,
     body: UserUpdateBody,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await user_service.user_update(
         db=db,
@@ -76,7 +76,7 @@ async def user_update(
 
 @user_controller.post("/destroy/{user_id}")
 async def user_destroy(
-    user_id: int, db: AsyncSession = Depends(PostgresConnection.get_db)
+    user_id: int, db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)]
 ) -> dict[str, Any]:
     return await user_service.user_destroy(db=db, user_id=user_id)
 

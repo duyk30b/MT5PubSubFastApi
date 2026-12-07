@@ -1,5 +1,5 @@
 import json
-from typing import Any, TypeVar, cast, get_args, get_origin, get_type_hints
+from typing import Any, Self, TypeVar, cast, get_args, get_origin, get_type_hints
 
 TPyClass = TypeVar("TPyClass", bound="PyClass")
 
@@ -11,9 +11,8 @@ class PyClass:
         for field, field_type in hints.items():
             value = kwargs.get(field, None)  # type: ignore
 
-            if value is None:
-                if hasattr(type(self), field):
-                    value = getattr(type(self), field)
+            if value is None and hasattr(type(self), field):
+                value = getattr(type(self), field)
 
             normalized_type = self._unwrap_optional_type(field_type)
 
@@ -43,7 +42,7 @@ class PyClass:
         return json.dumps(serialized_list)
 
     @classmethod
-    def from_dict(cls: type[TPyClass], data: dict[str, Any]) -> TPyClass:
+    def from_dict(cls, data: dict[str, Any]) -> Self:
         if not isinstance(data, dict):  # type: ignore
             return cls.__new__(cls)
 
@@ -99,19 +98,17 @@ class PyClass:
         return instance
 
     @classmethod
-    def list_from_dict_list(
-        cls: type[TPyClass], data_list: list[Any]
-    ) -> list[TPyClass]:
+    def list_from_dict_list(cls, data_list: list[Any]) -> list[Self]:
         if not isinstance(data_list, list):  # type: ignore
             return []
-        parsed_list: list[TPyClass] = []
+        parsed_list: list[Self] = []
         for item in data_list:
             if isinstance(item, dict):
                 parsed_list.append(cls.from_dict(cast(dict[str, Any], item)))
         return parsed_list
 
     @classmethod
-    def from_json_text(cls: type[TPyClass], json_text: str | None) -> TPyClass:
+    def from_json_text(cls, json_text: str | None) -> Self:
         if json_text is None or json_text == "":
             return cls.__new__(cls)
         try:
@@ -121,16 +118,14 @@ class PyClass:
             return cls.__new__(cls)
 
     @classmethod
-    def list_from_json_text(
-        cls: type[TPyClass], json_text: str | None
-    ) -> list[TPyClass]:
+    def list_from_json_text(cls, json_text: str | None) -> list[Self]:
         if json_text is None or json_text == "":
             return []
         try:
             data_list = json.loads(json_text)
             if not isinstance(data_list, list):
                 return []
-            parsed_list: list[TPyClass] = []
+            parsed_list: list[Self] = []
             for item in cast(list[Any], data_list):
                 if isinstance(item, dict):
                     parsed_list.append(cls.from_dict(cast(dict[str, Any], item)))

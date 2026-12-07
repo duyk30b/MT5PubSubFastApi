@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.redis.cache.mt5_program_cache import MT5ProgramCache
 from app.redis.model.mt5_program_model import MT5ProgramInfo
@@ -31,7 +31,7 @@ class Mt5ProgramJob:
                 await SocketMt5Handler.emit_mt5_program_info(
                     data=SocketMT5ProgramInfo(
                         event_time=(
-                            datetime.now(timezone.utc)
+                            datetime.now(UTC)
                             .isoformat(timespec="milliseconds")
                             .replace("+00:00", "Z")
                         ),

@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from enum import StrEnum, unique
-from typing import Any, ClassVar, NotRequired, Optional, Sequence
+from typing import Any, ClassVar, NotRequired
 
 from pymongo import ASCENDING, IndexModel
 
@@ -41,4 +42,4 @@ class SettingFilterDict(MongoFilterSchema):
 
 
 class SettingSortDict(MongoSortSchema):
-    key: Optional[int]  # 1 for ascending, -1 for descending
+    key: int | None  # 1 for ascending, -1 for descending

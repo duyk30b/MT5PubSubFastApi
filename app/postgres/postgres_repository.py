@@ -1,4 +1,4 @@
-from typing import Any, Generic, List, Optional, Type, TypeVar, cast
+from typing import Any, cast
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -15,15 +15,9 @@ from app.postgres.postgres_entity import (
     PostgresUpdateDict,
 )
 
-M = TypeVar("M", bound=PostgresEntity[Any, Any])
-C = TypeVar("C", bound=PostgresCreateDict)
-U = TypeVar("U", bound=PostgresUpdateDict)
-F = TypeVar("F", bound=PostgresFilterDict)
-S = TypeVar("S", bound=PostgresSortDict)
 
-
-class PaginationResult(Generic[M]):
-    data: List[M]
+class PaginationResult[M: PostgresEntity[Any, Any]]:
+    data: list[M]
     total: int
     page: int
     limit: int
@@ -32,16 +26,22 @@ class PaginationResult(Generic[M]):
         self.__dict__.update(data)
 
 
-class PostgresRepository(Generic[M, C, U, F, S], PostgresCondition):
-    def __init__(self, model: Type[M]):
+class PostgresRepository[
+    M: PostgresEntity[Any, Any],
+    C: PostgresCreateDict,
+    U: PostgresUpdateDict,
+    F: PostgresFilterDict,
+    S: PostgresSortDict,
+](PostgresCondition):
+    def __init__(self, model: type[M]):
         self.model = model
 
-    def _to_filter(self, filter: Optional[F]) -> List[Any]:
+    def _to_filter(self, filter: F | None) -> list[Any]:
         if not filter:
             return []
         return self.get_filter_clauses(self.model, filter)  # type: ignore[arg-type]
 
-    def _to_sort(self, sort: Optional[S]) -> List[Any]:
+    def _to_sort(self, sort: S | None) -> list[Any]:
         if not sort:
             return []
         return self.get_sort_clauses(self.model, sort)  # type: ignore[arg-type]
@@ -52,10 +52,10 @@ class PostgresRepository(Generic[M, C, U, F, S], PostgresCondition):
     async def pagination(
         self,
         db: AsyncSession,
-        filter: Optional[F] = None,
+        filter: F | None = None,
         page: int = 1,
         limit: int = 10,
-        sort: Optional[S] = None,
+        sort: S | None = None,
     ) -> PaginationResult[M]:
         clauses = self._to_filter(filter)
         order = self._to_sort(sort)
@@ -82,10 +82,10 @@ class PostgresRepository(Generic[M, C, U, F, S], PostgresCondition):
     async def find_many(
         self,
         db: AsyncSession,
-        filter: Optional[F] = None,
-        limit: Optional[int] = None,
-        sort: Optional[S] = None,
-    ) -> List[M]:
+        filter: F | None = None,
+        limit: int | None = None,
+        sort: S | None = None,
+    ) -> list[M]:
         clauses = self._to_filter(filter)
         order = self._to_sort(sort)
 
@@ -99,7 +99,7 @@ class PostgresRepository(Generic[M, C, U, F, S], PostgresCondition):
         result = await db.execute(query)
         return list(result.scalars().all())
 
-    async def find_one(self, db: AsyncSession, filter: Optional[F] = None) -> M | None:
+    async def find_one(self, db: AsyncSession, filter: F | None = None) -> M | None:
         clauses = self._to_filter(filter)
         query = select(self.model)
         if clauses:
@@ -119,7 +119,7 @@ class PostgresRepository(Generic[M, C, U, F, S], PostgresCondition):
         return obj
 
     async def insert_many(
-        self, db: AsyncSession, data_list: List[C], commit: bool = True
+        self, db: AsyncSession, data_list: list[C], commit: bool = True
     ) -> int:
         if not data_list:
             return 0

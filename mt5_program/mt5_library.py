@@ -75,7 +75,7 @@ class MT5Library:
         }
         result = mt5_client.order_send(request)
 
-        if not result.retcode == mt5.TRADE_RETCODE_DONE:
+        if result.retcode != mt5.TRADE_RETCODE_DONE:
             print(
                 f"Failed to open buy position for {symbol} with volume {volume}: {result}"
             )
@@ -104,7 +104,7 @@ class MT5Library:
         }
         result = mt5_client.order_send(request)
 
-        if not result.retcode == mt5.TRADE_RETCODE_DONE:
+        if result.retcode != mt5.TRADE_RETCODE_DONE:
             print(
                 f"Failed to open sell position for {symbol} with volume {volume}: {result}"
             )
@@ -151,7 +151,7 @@ class MT5Library:
         }
         result = mt5_client.order_send(request)
 
-        if not result.retcode == mt5.TRADE_RETCODE_DONE:
+        if result.retcode != mt5.TRADE_RETCODE_DONE:
             print(
                 f"Failed to close position with ticket {ticket} for symbol {symbol} and volume {volume}: {result}"
             )

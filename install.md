@@ -23,6 +23,12 @@ make --version
 ## 4. Install Gitbash
 ## 5. Install SSH
 ## 6. Install Nginx
+- Hướng dẫn lấy cert và key trên cloudflare
+Website
+ └─ SSL/TLS
+      └─ Origin Server
+      => Create Certificate
+
 - Download and install: https://nginx.org/en/download.html
 
 ## 7. Install Redis

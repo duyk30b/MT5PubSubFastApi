@@ -3,7 +3,7 @@ import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import IntEnum
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ class AppQueue(ABC):
         self._queue: asyncio.PriorityQueue[QueueJob] = asyncio.PriorityQueue(
             maxsize=maxsize
         )
-        self._task: Optional[asyncio.Task[None]] = None
+        self._task: asyncio.Task[None] | None = None
         self._status = QueueStatus.Init
         self._seq = 0
         self._background_tasks: set[asyncio.Task[None]] = set()
@@ -49,14 +49,14 @@ class AppQueue(ABC):
                     break
                 try:
                     await self.execute_job(job)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     logger.error(f"[TIMEOUT] {job.data}")
                     await self._handle_retry(job)
                 except asyncio.CancelledError:
                     logger.warning(f"[Cancelled] {job.data}")
                     raise  # ⚠️ phải raise lại để đảm bảo task được dọn dẹp đúng cách
-                except Exception as e:
-                    logger.exception(f"[ERROR] {job.data}: {e}")
+                except Exception:
+                    logger.exception(f"[ERROR] {job.data}")
                     await self._handle_retry(job)
                 finally:
                     self._queue.task_done()

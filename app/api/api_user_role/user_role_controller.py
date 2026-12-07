@@ -1,4 +1,5 @@
 from typing import Any
+
 from fastapi import APIRouter
 
 user_role_controller = APIRouter(prefix="/user_role", tags=["UserRole"])

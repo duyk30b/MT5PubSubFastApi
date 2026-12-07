@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from typing import Generic, NotRequired, TypedDict, TypeVar, cast
+from typing import NotRequired, TypedDict, cast
 
 from sqlalchemy import inspect
 from sqlalchemy.orm import DeclarativeBase
@@ -11,11 +11,7 @@ class PostgresDict(TypedDict):
     pass
 
 
-R = TypeVar("R", bound=PostgresDict)
-ExcludeField = TypeVar("ExcludeField", bound=str)
-
-
-class PostgresEntity(DeclarativeBase, Generic[R, ExcludeField]):
+class PostgresEntity[R: PostgresDict, ExcludeField: str](DeclarativeBase):
     def to_response(
         self,
         exclude: Iterable[ExcludeField] | None = None,

@@ -1,7 +1,7 @@
 import logging
 import time as time_module
-from datetime import datetime, timezone
-from typing import Awaitable, Callable
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -33,9 +33,7 @@ class AppMiddleware(BaseHTTPMiddleware):
         request.state.ip = request.client.host if request.client else ""
         request.state.userId = None
         time_start_second = time_module.time()
-        time_start_string = datetime.fromtimestamp(
-            time_start_second, timezone.utc
-        ).isoformat()
+        time_start_string = datetime.fromtimestamp(time_start_second, UTC).isoformat()
 
         # TODO: Throttle login attempts to prevent brute-force attacks
         # TODO: Block IP
@@ -67,9 +65,7 @@ class AppMiddleware(BaseHTTPMiddleware):
 
             response = await call_next(request)
             time_end_second = time_module.time()
-            time_end_string = datetime.fromtimestamp(
-                time_end_second, timezone.utc
-            ).isoformat()
+            time_end_string = datetime.fromtimestamp(time_end_second, UTC).isoformat()
             duration = time_end_second - time_start_second
             response.headers["X-Time-Start"] = time_start_string
             response.headers["X-Time-Duration"] = str(duration * 1000) + "ms"

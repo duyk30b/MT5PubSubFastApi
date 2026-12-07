@@ -1,4 +1,5 @@
-from typing import Any, ClassVar, Optional, Sequence, TypedDict
+from collections.abc import Sequence
+from typing import Any, ClassVar, TypedDict
 
 from bson import ObjectId
 from pymongo import IndexModel
@@ -36,10 +37,10 @@ class MongoUpdateSchema(TypedDict, total=False):
 
 
 class MongoFilterSchema(TypedDict, total=False):
-    id: Optional[str]
-    _id: Optional[str]
+    id: str | None
+    _id: str | None
 
 
 class MongoSortSchema(TypedDict, total=False):
-    id: Optional[int]  # 1 for ascending, -1 for descending
-    _id: Optional[int]
+    id: int | None  # 1 for ascending, -1 for descending
+    _id: int | None

@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,7 +15,7 @@ role_service = RoleService()
 async def role_pagination(
     page: int,
     limit: int,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await role_service.role_pagination(db, page, limit)

@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from typing import Any, List, Type
+from typing import Any
 
 from pymongo import AsyncMongoClient
 from pymongo.asynchronous.collection import AsyncCollection
@@ -17,7 +17,7 @@ class MongoDBConnectionBase:
     def __init__(self) -> None:
         self.client: None | AsyncMongoClient[Any] = None
 
-        self.collections: List[Type[MongoModel]] = [
+        self.collections: list[type[MongoModel]] = [
             SettingModel,
         ]
 
@@ -72,7 +72,7 @@ class MongoDBConnectionBase:
             raise RuntimeError("MongoDB client is not connected. Call connect() first.")
         return self.client[mongo_settings.MONGO_DATABASE_NAME]
 
-    def get_collection(self, model_cls: Type[MongoModel]) -> AsyncCollection[Any]:
+    def get_collection(self, model_cls: type[MongoModel]) -> AsyncCollection[Any]:
         if not model_cls.collection_name:
             raise ValueError(f"{model_cls.__name__} collection_name is empty")
         db = self.get_database()

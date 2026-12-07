@@ -17,8 +17,9 @@ migration-prod:
 	.venv\Scripts\alembic.exe -x env_file=.env.prod upgrade head
 
 type:
-	uv run pyright app
-	uv run mypy app
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run pyright
 
 build:
 	uv run python -m compileall app

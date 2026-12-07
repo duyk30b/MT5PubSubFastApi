@@ -8,10 +8,14 @@
   "files.autoSave": "off",
   "files.eol": "\n",
   "files.exclude": {
-    "**/__pycache__": true
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true
   },
   "search.exclude": {
     "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true,
     "**/.venv": true
   },
   "editor.formatOnSave": true,
@@ -32,6 +36,8 @@
     "reportPrivateUsage": "warning"
   },
   "cSpell.words": [
-    "metatrader"
+    "metatrader",
+    "redoc",
+    "retcode"
   ]
 }

@@ -66,7 +66,7 @@ class ProcessModule:
                 await asyncio.sleep(2)  # Đợi một chút để mt5 khởi động
                 process = psutil.Process(subprocess_proc.pid)
             except Exception as e:
-                raise Exception(f"Failed to open program {path}: {str(e)}")
+                raise Exception(f"Failed to open program {path}: {e!s}")
 
         assert process is not None
 
@@ -175,7 +175,7 @@ class ProcessModule:
                 await asyncio.sleep(2)  # Đợi một chút để py khởi động
                 process = psutil.Process(subprocess_proc.pid)
             except Exception as e:
-                raise Exception(f"Failed to start program {program_name}: {str(e)}")
+                raise Exception(f"Failed to start program {program_name}: {e!s}")
 
         return {
             "open_new": open_new,
@@ -229,4 +229,4 @@ class ProcessModule:
             proc.terminate()
             proc.wait(timeout=5)
         except Exception as e:
-            raise Exception(f"Failed to stop program with PID {pid}: {str(e)}")
+            raise Exception(f"Failed to stop program with PID {pid}: {e!s}")

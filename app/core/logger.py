@@ -1,5 +1,5 @@
 import logging
-from typing import Any
+from typing import Any, ClassVar
 
 logging.basicConfig(level=logging.INFO, datefmt="%Y-%m-%d %H:%M:%S")
 logging.getLogger("app").setLevel(logging.DEBUG)
@@ -19,7 +19,7 @@ class ColorFormatter(logging.Formatter):
     WHITE = "\033[37m"  # White
     BOLD_RED = "\033[1;31m"  # Bold Red
 
-    COLORS = {
+    COLORS: ClassVar[dict[int, str]] = {
         logging.DEBUG: MAGENTA,
         logging.ERROR: RED,
         logging.INFO: GREEN,

@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Type, cast
+from typing import Any, cast
 
 from sqlalchemy import and_, asc, desc, or_
 
@@ -19,13 +19,13 @@ class PostgresCondition:
         }
     """
 
-    def _get_column(self, model: Type[Any], column: str) -> Any:
+    def _get_column(self, model: type[Any], column: str) -> Any:
         col = getattr(model, column, None)
         if col is None:
             raise ValueError(f"Column '{column}' not found on model '{model.__name__}'")
         return col
 
-    def _parse_field(self, model: Type[Any], column: str, target: Any) -> Any:
+    def _parse_field(self, model: type[Any], column: str, target: Any) -> Any:
         """
         Parse 1 field: (column, target) → SQLAlchemy expression
         target có thể là:
@@ -48,7 +48,7 @@ class PostgresCondition:
             if not target:
                 return None
 
-            clauses: List[Any] = []
+            clauses: list[Any] = []
 
             for rule, value in cast(dict[Any, Any], target).items():
                 if value is None:
@@ -94,8 +94,8 @@ class PostgresCondition:
         return col == target
 
     def get_filter_clauses(
-        self, model: Type[Any], condition: Dict[str, Any]
-    ) -> List[Any]:
+        self, model: type[Any], condition: dict[str, Any]
+    ) -> list[Any]:
         """
         Convert toàn bộ condition dict sang list SQLAlchemy filter expressions.
         Xử lý đệ quy OR / AND.
@@ -103,7 +103,7 @@ class PostgresCondition:
         if not condition:
             return []
 
-        clauses: List[Any] = []
+        clauses: list[Any] = []
 
         for column, target in condition.items():
             if column == "OR":
@@ -124,12 +124,12 @@ class PostgresCondition:
 
         return clauses
 
-    def get_sort_clauses(self, model: Type[Any], sort: Dict[str, str]) -> List[Any]:
+    def get_sort_clauses(self, model: type[Any], sort: dict[str, str]) -> list[Any]:
         """
         Convert sort dict sang list SQLAlchemy order_by expressions.
         {"created_at": "DESC", "name": "ASC"} → [desc(Model.created_at), asc(Model.name)]
         """
-        clauses: List[Any] = []
+        clauses: list[Any] = []
         for column, direction in sort.items():
             col = self._get_column(model, column)
             if str(direction).upper() == "DESC":

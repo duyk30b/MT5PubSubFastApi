@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,8 +18,8 @@ mt5_account_service = Mt5AccountService()
 
 @mt5_account_controller.get("/list")
 async def mt5_account_list(
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await mt5_account_service.mt5_account_list(
         db=db,
@@ -28,9 +28,9 @@ async def mt5_account_list(
 
 @mt5_account_controller.get("/get_one")
 async def mt5_account_get_one(
-    state: RequestState = Depends(RequestDepends.state),
-    query: Mt5AccountQuery = Depends(Mt5AccountQuery.load_query),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    query: Annotated[Mt5AccountQuery, Depends(Mt5AccountQuery.load_query)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await mt5_account_service.mt5_account_get_one(
         db=db,
@@ -41,8 +41,8 @@ async def mt5_account_get_one(
 @mt5_account_controller.post("/create")
 async def mt5_account_create(
     body: Mt5AccountCreateBody,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await mt5_account_service.mt5_account_create(
         db=db,
@@ -54,8 +54,8 @@ async def mt5_account_create(
 async def mt5_account_update(
     mt5_account_id: int,
     body: Mt5AccountUpdateBody,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     return await mt5_account_service.mt5_account_update(
         db=db,

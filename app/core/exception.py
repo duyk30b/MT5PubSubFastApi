@@ -1,13 +1,11 @@
-from dataclasses import field
-from datetime import datetime, timezone
 import logging
 import traceback
-from turtle import st
+from datetime import UTC, datetime
 from typing import Any
-from alembic.util import err
+
+from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi import Request, Response
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +63,7 @@ class AppExceptionHandler:
         message = getattr(exc, "message", str(exc))
         module = f"{type(exc).__module__}.{type(exc).__name__}"
         details = getattr(exc, "details", None)
-        error_time = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+        error_time = datetime.now(UTC).isoformat(timespec="milliseconds")
 
         if isinstance(exc, RequestValidationError):
             error = "VALIDATION_ERROR"

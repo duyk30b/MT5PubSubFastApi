@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
-from typing import Union, Optional
 
-TimeInput = Union[str, int, float, datetime]
+TimeInput = str | int | float | datetime
 
 
 class PyTimer:
@@ -19,12 +18,12 @@ class PyTimer:
             )
 
         # ISO string
-        return datetime.fromisoformat(time.replace("Z", "+00:00")).replace(tzinfo=None)
+        return datetime.fromisoformat(time).replace(tzinfo=None)
 
     @staticmethod
     def _get_offset(
         time: datetime,
-        utc_offset: Optional[float],
+        utc_offset: float | None,
     ) -> float:
         if utc_offset is not None:
             return utc_offset
@@ -43,7 +42,7 @@ class PyTimer:
     @staticmethod
     def start_of_date(
         time: TimeInput,
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ) -> datetime:
         time = PyTimer._to_datetime(time)
         utc_offset = PyTimer._get_offset(time, utc_offset)
@@ -62,7 +61,7 @@ class PyTimer:
     @staticmethod
     def end_of_date(
         time: TimeInput,
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ) -> datetime:
         time = PyTimer._to_datetime(time)
         utc_offset = PyTimer._get_offset(time, utc_offset)
@@ -81,7 +80,7 @@ class PyTimer:
     @staticmethod
     def start_of_month(
         time: TimeInput,
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ) -> datetime:
         time = PyTimer._to_datetime(time)
         utc_offset = PyTimer._get_offset(time, utc_offset)
@@ -101,7 +100,7 @@ class PyTimer:
     @staticmethod
     def end_of_month(
         time: TimeInput,
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ) -> datetime:
         time = PyTimer._to_datetime(time)
         utc_offset = PyTimer._get_offset(time, utc_offset)
@@ -135,7 +134,7 @@ class PyTimer:
     @staticmethod
     def start_of_year(
         time: TimeInput,
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ) -> datetime:
         time = PyTimer._to_datetime(time)
         utc_offset = PyTimer._get_offset(time, utc_offset)
@@ -156,7 +155,7 @@ class PyTimer:
     @staticmethod
     def end_of_year(
         time: TimeInput,
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ) -> datetime:
         time = PyTimer._to_datetime(time)
         utc_offset = PyTimer._get_offset(time, utc_offset)
@@ -180,7 +179,7 @@ class PyTimer:
     @staticmethod
     def info(
         time: TimeInput,
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ):
         time = PyTimer._to_datetime(time)
         utc_offset = PyTimer._get_offset(time, utc_offset)
@@ -200,7 +199,7 @@ class PyTimer:
     def text_to_time(
         text: str,
         pattern: str,
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ) -> datetime:
         def extract(
             token: str,
@@ -239,9 +238,9 @@ class PyTimer:
 
     @staticmethod
     def time_to_text(
-        time: Optional[TimeInput],
+        time: TimeInput | None,
         pattern: str = "DD/MM/YYYY",
-        utc_offset: Optional[float] = None,
+        utc_offset: float | None = None,
     ) -> str:
         if time is None or time == "":
             return ""

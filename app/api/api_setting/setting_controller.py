@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,8 +14,8 @@ setting_service = SettingService()
 
 @setting_controller.get("/list")
 async def setting_list(
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, list[Any]]:
     data = await setting_service.setting_list(db=db)
     return data
@@ -24,7 +24,7 @@ async def setting_list(
 @setting_controller.post("/upsert")
 async def setting_upsert(
     body: SettingUpsertBody,
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     data = await setting_service.setting_upsert(body=body, db=db)
     return data
@@ -32,7 +32,7 @@ async def setting_upsert(
 
 @setting_controller.post("/destroy/{setting_id}")
 async def setting_destroy(
-    setting_id: int, db: AsyncSession = Depends(PostgresConnection.get_db)
+    setting_id: int, db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)]
 ) -> dict[str, Any]:
     data = await setting_service.setting_destroy(setting_id=setting_id, db=db)
     return data

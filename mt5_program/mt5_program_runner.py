@@ -3,7 +3,7 @@ import asyncio
 import logging
 import time
 import traceback
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal, cast
 
 import MetaTrader5 as mt5
@@ -56,7 +56,7 @@ async def main(program_name: str):
         try:
             await asyncio.sleep(TIME_SLEEP_SECONDS)
             refresh_time = (
-                datetime.now(timezone.utc)
+                datetime.now(UTC)
                 .isoformat(timespec="milliseconds")
                 .replace("+00:00", "Z")
             )

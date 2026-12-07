@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,8 +12,8 @@ me_controller = APIRouter(prefix="/me", tags=["Me"])
 
 @me_controller.get("/data")
 async def get_data(
-    userId: int = Depends(RequestDepends.require_auth),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    userId: Annotated[int, Depends(RequestDepends.require_auth)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     user = await db.get(UserEntity, userId)
     if not user:

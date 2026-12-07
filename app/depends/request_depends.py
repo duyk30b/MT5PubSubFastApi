@@ -1,6 +1,6 @@
 from typing import TypedDict
 
-from fastapi import Request, HTTPException
+from fastapi import HTTPException, Request
 
 
 class RequestState(TypedDict):

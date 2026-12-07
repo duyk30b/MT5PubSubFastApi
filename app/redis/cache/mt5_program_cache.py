@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.module.process_module import ProcessInfo
 from app.postgres.entities.mt5_account_entity import MT5AccountAction, MT5AccountDict
@@ -219,9 +219,7 @@ class MT5ProgramCacheBase(RedisBase):
 
         key = _key_program_error(program_name)
         time_str = (
-            datetime.now(timezone.utc)
-            .isoformat(timespec="milliseconds")
-            .replace("+00:00", "Z")
+            datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         )
         message = f"{time_str} - {error_message}"
         print(f"{program_name}: {message}")
@@ -241,9 +239,7 @@ class MT5ProgramCacheBase(RedisBase):
 
         key = _key_program_log(program_name)
         time_str = (
-            datetime.now(timezone.utc)
-            .isoformat(timespec="milliseconds")
-            .replace("+00:00", "Z")
+            datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         )
         message = f"{time_str} - {log}"
         print(f"{program_name}: {message}")

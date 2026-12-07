@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List
+
 from app.postgres.entities.user_entity import UserType
 
 
@@ -17,10 +17,10 @@ class AccountInfo(BaseModel):
 class UserCreateBody(BaseModel):
     user: UserInfo = Field(...)
     account: AccountInfo = Field(...)
-    roleIdList: List[int] = Field(...)
+    roleIdList: list[int] = Field(...)
 
 
 class UserUpdateBody(BaseModel):
     user: UserInfo = Field(...)
     account: AccountInfo | None = Field(default=None)
-    roleIdList: List[int] | None = Field(default=None)
+    roleIdList: list[int] | None = Field(default=None)

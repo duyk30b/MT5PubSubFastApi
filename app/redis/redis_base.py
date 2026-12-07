@@ -1,4 +1,5 @@
-from typing import Any, Awaitable, Set, cast
+from collections.abc import Awaitable
+from typing import Any, cast
 
 from redis.asyncio.client import Pipeline
 
@@ -22,7 +23,7 @@ class RedisBase:
     async def _set(
         self,
         key: str,
-        value: str | int | float,
+        value: str | float,
         ttl: int | None = None,
     ):
         """Set the string value of a key with optional TTL (seconds)."""
@@ -115,10 +116,10 @@ class RedisBase:
         """Example: set_remove("tags", "python") removes "python" from set "tags"."""
         return await self._redis.srem(name, *values)
 
-    async def _set_get_member_list(self, name: str) -> Set[str]:
+    async def _set_get_member_list(self, name: str) -> set[str]:
         """Return all members of the set at name."""
         """Example: set_get_member_list("tags") returns all members of set "tags". Returns a set of strings."""
-        result = await cast(Awaitable[Set[Any]], self._redis.smembers(name))  # type: ignore[misc]
+        result = await cast(Awaitable[set[Any]], self._redis.smembers(name))  # type: ignore[misc]
         return {str(m) for m in result}
 
     async def _set_remove_all(self, name: str) -> int:

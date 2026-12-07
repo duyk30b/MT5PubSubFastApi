@@ -1,13 +1,10 @@
-from enum import StrEnum
+from datetime import UTC, datetime, timedelta
 from typing import TypedDict, cast
-from datetime import datetime, timedelta, timezone
 
-from httpx import Auth
-from passlib import exc
-from app.setting import settings
 from jose import ExpiredSignatureError, JWTError, jwt
 
 from app.core.exception import AuthenticationException, TokenExpiredException
+from app.setting import settings
 
 
 class TokenResponse(TypedDict):
@@ -38,7 +35,7 @@ class TokenInvalidError(Exception):
 class TokenModule:
     @staticmethod
     def create_access_token(data: TokenPayload) -> TokenResponse:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         payload: TokenDecoded = {
             "data": data,
             "iat": int(now.timestamp()),
@@ -60,7 +57,7 @@ class TokenModule:
 
     @staticmethod
     def create_refresh_token(data: TokenPayload) -> TokenResponse:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         payload: TokenDecoded = {
             "data": data,
             "iat": int(now.timestamp()),

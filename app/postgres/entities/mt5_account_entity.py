@@ -1,5 +1,5 @@
 from enum import IntEnum, unique
-from typing import Literal, NotRequired, Optional, Required
+from typing import Literal, NotRequired, Required
 
 from sqlalchemy import BigInteger, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -71,7 +71,7 @@ class MT5AccountEntity(PostgresEntity[MT5AccountDict, MT5AccountExcludeField]):
     isCopying: Mapped[int] = mapped_column(Integer, default=0)
     copyMultiplier: Mapped[float] = mapped_column(Float, default=1)
     copyMasterLogin: Mapped[int] = mapped_column(BigInteger, default=0)
-    description: Mapped[Optional[str]] = mapped_column(String(255), default="")
+    description: Mapped[str | None] = mapped_column(String(255), default="")
 
 
 class MT5AccountCreateDict(PostgresCreateDict):

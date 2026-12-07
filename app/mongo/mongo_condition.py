@@ -1,8 +1,8 @@
-from typing import Any, Dict, List, Tuple, cast
+from typing import Any, cast
+
 from bson import ObjectId
 
-
-OPERATOR_MAP: Dict[str, str] = {
+OPERATOR_MAP: dict[str, str] = {
     "GT": "$gt",
     "GTE": "$gte",
     "LT": "$lt",
@@ -39,7 +39,7 @@ class MongoCondition:
         }
     """
 
-    def _parse_field(self, column: str, target: Any) -> Dict[str, Any]:
+    def _parse_field(self, column: str, target: Any) -> dict[str, Any]:
         """
         Parse 1 field: (column, target) → {column: mongo_expr}
         target có thể là:
@@ -66,7 +66,7 @@ class MongoCondition:
             if not target:
                 return {}
 
-            rule_column: Dict[str, Any] = {}
+            rule_column: dict[str, Any] = {}
 
             for rule, value in cast(dict[Any, Any], target).items():
                 if value is None:
@@ -120,7 +120,7 @@ class MongoCondition:
         # List, tuple, ... → raw value
         return {column: target}
 
-    def get_filter_options(self, condition: Dict[str, Any]) -> Dict[str, Any]:
+    def get_filter_options(self, condition: dict[str, Any]) -> dict[str, Any]:
         """
         Convert toàn bộ condition dict sang MongoDB filter.
         Xử lý đệ quy OR / AND.
@@ -128,7 +128,7 @@ class MongoCondition:
         if not condition:
             return {}
 
-        result: Dict[str, Any] = {}
+        result: dict[str, Any] = {}
 
         for column, target in condition.items():
             # OR / AND — xử lý đệ quy
@@ -154,12 +154,12 @@ class MongoCondition:
 
         return result
 
-    def get_sort_options(self, sort: Dict[str, str]) -> List[Tuple[str, int]]:
+    def get_sort_options(self, sort: dict[str, str]) -> list[tuple[str, int]]:
         """
         Convert sort dict sang list of (field, direction) cho PyMongo.
         {"createdAt": "DESC", "name": "ASC"} → [("createdAt", -1), ("name", 1)]
         """
-        result: List[Tuple[str, int]] = []
+        result: list[tuple[str, int]] = []
         for key, value in sort.items():
             real_key = "_id" if key == "id" else key
             if value == "ASC":

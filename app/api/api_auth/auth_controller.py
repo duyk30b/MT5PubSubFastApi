@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,8 +20,8 @@ auth_service = AuthService()
 @auth_controller.post("/login")
 async def login(
     body: LoginBody,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     data = await auth_service.login(state, body, db)
     return data
@@ -30,8 +30,8 @@ async def login(
 @auth_controller.post("/login_root")
 async def login_root(
     body: LoginRootBody,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     data = await auth_service.login_root(state, body, db)
     return data
@@ -40,8 +40,8 @@ async def login_root(
 @auth_controller.post("/refresh_token")
 async def refresh_token(
     body: RefreshTokenBody,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ) -> dict[str, Any]:
     data = await auth_service.refresh_token(state, body, db)
     return data
@@ -50,8 +50,8 @@ async def refresh_token(
 @auth_controller.post("/logout")
 async def logout(
     body: LogoutBody,
-    state: RequestState = Depends(RequestDepends.state),
-    db: AsyncSession = Depends(PostgresConnection.get_db),
+    state: Annotated[RequestState, Depends(RequestDepends.state)],
+    db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
 ):
     data = await auth_service.logout(body)
     return data

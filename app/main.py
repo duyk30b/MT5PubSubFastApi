@@ -41,10 +41,8 @@ async def lifespan(_: FastAPI):
         )
         await app_worker.start()
         # log document link /docs and /redoc
-        logger.info("API docs link: http://localhost:{}/docs".format(settings.api_port))
-        logger.info(
-            "API redoc link: http://localhost:{}/redoc".format(settings.api_port)
-        )
+        logger.info(f"API docs link: http://localhost:{settings.api_port}/docs")
+        logger.info(f"API redoc link: http://localhost:{settings.api_port}/redoc")
 
         if PostgresConnection.SessionLocal is not None:
             db = PostgresConnection.SessionLocal()
@@ -56,7 +54,7 @@ async def lifespan(_: FastAPI):
 
     except Exception as exc:
         logger.error(
-            f"Application startup failed: {type(exc).__module__}.{type(exc).__name__}: {str(exc)}"
+            f"Application startup failed: {type(exc).__module__}.{type(exc).__name__}: {exc!s}"
         )
         # traceback.print_exception(exc, limit=-3)
         raise RuntimeError(str(exc)) from None

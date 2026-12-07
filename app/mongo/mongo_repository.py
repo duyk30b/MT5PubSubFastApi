@@ -1,4 +1,4 @@
-from typing import Any, Dict, Generic, List, Optional, Type, TypeVar
+from typing import Any
 
 from bson import ObjectId
 from pymongo import ReturnDocument, UpdateOne
@@ -13,15 +13,9 @@ from app.mongo.mongo_model import (
     MongoUpdateSchema,
 )
 
-M = TypeVar("M", bound=MongoModel)
-C = TypeVar("C", bound=MongoCreateSchema)
-U = TypeVar("U", bound=MongoUpdateSchema)
-F = TypeVar("F", bound=MongoFilterSchema)
-S = TypeVar("S", bound=MongoSortSchema)
 
-
-class PaginationResult(Generic[M]):
-    data: List[M]
+class PaginationResult[M: MongoModel]:
+    data: list[M]
     total: int
     page: int
     limit: int
@@ -30,20 +24,26 @@ class PaginationResult(Generic[M]):
         self.__dict__.update(data)
 
 
-class MongoRepository(Generic[M, C, U, F, S], MongoCondition):
-    def __init__(self, model: Type[M]):
+class MongoRepository[
+    M: MongoModel,
+    C: MongoCreateSchema,
+    U: MongoUpdateSchema,
+    F: MongoFilterSchema,
+    S: MongoSortSchema,
+](MongoCondition):
+    def __init__(self, model: type[M]):
         self.model = model
 
     @property
     def collection(self):
         return MongoDBConnection.get_collection(self.model)
 
-    def _to_filter(self, filter: Optional[F]) -> Dict[str, Any]:
+    def _to_filter(self, filter: F | None) -> dict[str, Any]:
         if not filter:
             return {}
         return self.get_filter_options(filter)  # type: ignore[arg-type]
 
-    def _to_sort(self, sort: Optional[S]) -> List[tuple[str, int]]:
+    def _to_sort(self, sort: S | None) -> list[tuple[str, int]]:
         if not sort:
             return []
         return self.get_sort_options(sort)  # type: ignore[arg-type]
@@ -53,10 +53,10 @@ class MongoRepository(Generic[M, C, U, F, S], MongoCondition):
     # ========================
     async def pagination(
         self,
-        filter: Optional[F] = None,
+        filter: F | None = None,
         page: int = 1,
         limit: int = 10,
-        sort: Optional[S] = None,
+        sort: S | None = None,
     ) -> PaginationResult[M]:
         """
         Ví dụ:
@@ -86,8 +86,8 @@ class MongoRepository(Generic[M, C, U, F, S], MongoCondition):
         )
 
     async def find_many(
-        self, filter: Optional[F] = None, limit: int | None = None
-    ) -> List[M]:
+        self, filter: F | None = None, limit: int | None = None
+    ) -> list[M]:
         mongo_filter = self._to_filter(filter)
 
         cursor = self.collection.find(mongo_filter)
@@ -96,7 +96,7 @@ class MongoRepository(Generic[M, C, U, F, S], MongoCondition):
         docs = [doc async for doc in cursor]
         return [self.model.from_mongo(d) for d in docs]
 
-    async def find_one(self, filter: Optional[F] = None) -> M | None:
+    async def find_one(self, filter: F | None = None) -> M | None:
         mongo_filter = self._to_filter(filter)
         doc = await self.collection.find_one(mongo_filter)
         if not doc:
@@ -109,7 +109,7 @@ class MongoRepository(Generic[M, C, U, F, S], MongoCondition):
             return None
         return self.model.from_mongo(doc)
 
-    async def count(self, filter: Optional[F] = None) -> int:
+    async def count(self, filter: F | None = None) -> int:
         mongo_filter = self._to_filter(filter)
         return await self.collection.count_documents(mongo_filter)
 
@@ -120,7 +120,7 @@ class MongoRepository(Generic[M, C, U, F, S], MongoCondition):
         result = await self.collection.insert_one(data)
         return str(result.inserted_id)
 
-    async def insert_many(self, data_list: List[C]) -> int:
+    async def insert_many(self, data_list: list[C]) -> int:
         if not data_list:
             return 0
 
@@ -173,7 +173,7 @@ class MongoRepository(Generic[M, C, U, F, S], MongoCondition):
             return None
         return self.model.from_mongo(doc)
 
-    async def bulk_update(self, updates: List[Dict[str, Any]]) -> int:
+    async def bulk_update(self, updates: list[dict[str, Any]]) -> int:
         # updates = [
         #     {"id": "...", "data": {...}},
         #     ...
@@ -182,7 +182,7 @@ class MongoRepository(Generic[M, C, U, F, S], MongoCondition):
         if not updates:
             return 0
 
-        operations: List[Any] = []
+        operations: list[Any] = []
         for item in updates:
             id = item.get("id")
             data = item.get("data")
