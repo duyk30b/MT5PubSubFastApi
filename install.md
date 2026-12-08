@@ -1,27 +1,28 @@
 # Install app on Windows
-##  1. Config
+## 1. Config
 - Kiểm tra và chỉnh giờ Windows
-- Auto login windows
-```
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon" /v AutoAdminLogon /t REG_SZ /d 1 /f
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon" /v DefaultUserName /t REG_SZ /d Administrator /f
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon" /v DefaultPassword /t REG_SZ /d nvD@k30bdhyhp /f
-reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon" /v AutoAdminLogon
-```
 - Bật Virtual Terminal Processing cho CMD vĩnh viễn
 `reg add HKCU\Console /v VirtualTerminalLevel /t REG_DWORD /d 1 /f`
 
-## 2. Install make:
+## 2. Install choco & make:
 ```
-winget install ezwinports.make
-where make
+Set-ExecutionPolicy Bypass -Scope Process -Force
+[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+choco --version
+choco install make -y
 make --version
 ```
-## 3. Install Visual C++ Redistributable for Visual Studio 2015
+## 3. Install Autologon & Visual C++ Redistributable for Visual Studio 2015: 
+- Cần auto login (để có thể chạy Task Scheduler: tự động chạy nginx và fastapi khi khởi động lại)
+- Download: https://learn.microsoft.com/en-us/sysinternals/downloads/autologon
+- Chạy Autologon64.exe bằng quyền Administrator.
+
+## 4. Install Visual C++ Redistributable for Visual Studio 2015
 - https://www.microsoft.com/en-us/download/details.aspx?id=48145
 
-## 4. Install Gitbash
-## 5. Install SSH
+## 5. Install Gitbash && SSH
+
 ## 6. Install Nginx
 - Hướng dẫn lấy cert và key trên cloudflare
 Website
@@ -30,6 +31,10 @@ Website
       => Create Certificate
 
 - Download and install: https://nginx.org/en/download.html
+- Giải nén tại thư mục C://Programs/nginx
+- Copy thư mục ./nginx/ssl vào thư mục: C://Programs/nginx
+- Config file: C://Programs/nginx/conf/nginx.conf (copy phần server và upstream từ file api_mt5.mediai.vn.conf vào trong phần http)
+- Auto run chương trình khi khởi động windows bằng Task Scheduler
 
 ## 7. Install Redis
 - Download and Install: https://github.com/microsoftarchive/redis/releases
@@ -69,19 +74,15 @@ net stop Redis
 sc delete Redis
 ```
 
-
 ## 8. Install uv and app
+- Clone git vào ở thư mục: C:\Projects\MT5PubSubFastApi> 
+- Chạy uv: `uv sync --reinstall --frozen`
 
 ## 9. Install Task Scheduler
 - Power shell
 ```
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass 
-& "C:\Projects\MT5PubSubFastApi\scripts\start_fastapi.ps1"
-```
-
-```
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass 
-& "C:\Projects\MT5PubSubFastApi\scripts\start_nginx.ps1"
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & "C:\Projects\MT5PubSubFastApi\scripts\start_fastapi.ps1"
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & "C:\Projects\MT5PubSubFastApi\scripts\start_nginx.ps1"
 ```
 
 ## 10. When upgrade

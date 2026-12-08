@@ -2,6 +2,7 @@ import asyncio
 import logging
 from typing import Any
 
+import certifi
 from pymongo import AsyncMongoClient
 from pymongo.asynchronous.collection import AsyncCollection
 from pymongo.asynchronous.database import AsyncDatabase
@@ -30,6 +31,7 @@ class MongoDBConnectionBase:
             try:
                 self.client = AsyncMongoClient(
                     mongo_settings.mongo_uri,
+                    tlsCAFile=certifi.where(),
                     serverSelectionTimeoutMS=5000,  # timeout tìm primary
                     connectTimeoutMS=30000,  # timeout khi mở TCP
                     socketTimeoutMS=30000,  # timeout query

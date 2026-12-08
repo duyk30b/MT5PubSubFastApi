@@ -2,7 +2,7 @@ $action = New-ScheduledTaskAction `
     -Execute "C:\Programs\nginx\nginx.exe" `
     -WorkingDirectory "C:\Programs\nginx"
 
-$trigger = New-ScheduledTaskTrigger -AtStartup
+$trigger = New-ScheduledTaskTrigger -AtLogOn
 
 $settings = New-ScheduledTaskSettingsSet `
     -ExecutionTimeLimit (New-TimeSpan -Hours 0) `

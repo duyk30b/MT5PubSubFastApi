@@ -151,6 +151,13 @@ async def main(program_name: str):
                 )
                 py_process_master = program_data_master.get("py_process", {})
                 position_list_master = program_data_master.get("position_list", [])
+                if not position_list_master:
+                    message_err = f"Master program {program_name_master} has no positions, skipping copy trading"
+                    await MT5ProgramCache.program_error_push(
+                        program_name,
+                        message_err,
+                    )
+                    raise ValueError(message_err)
 
                 if not py_process_master.get("is_running", False):
                     message_err = f"Master program {program_name_master} is not running, skipping copy trading"
