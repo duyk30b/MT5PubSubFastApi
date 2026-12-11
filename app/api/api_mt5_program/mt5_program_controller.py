@@ -4,10 +4,15 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.api_mt5_program.mt5_program_service import MT5ProgramService
+from app.core.guard import guard_root
 from app.depends.request_depends import RequestDepends, RequestState
 from app.postgres.postgres_connection import PostgresConnection
 
-mt5_program_controller = APIRouter(prefix="/mt5_program", tags=["MT5 Program"])
+mt5_program_controller = APIRouter(
+    prefix="/mt5_program",
+    tags=["MT5 Program"],
+    dependencies=[Depends(guard_root)],
+)
 mt5_program_service = MT5ProgramService()
 
 

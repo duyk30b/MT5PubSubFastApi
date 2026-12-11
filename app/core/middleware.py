@@ -60,8 +60,9 @@ class AppMiddleware(BaseHTTPMiddleware):
                         raise AuthenticationException("Token invalid: Token revoked.")
 
                     userCache = await userDataCache.get_user(userId)
-                    if userCache and not userCache["isActive"]:
+                    if not userCache or not userCache["isActive"]:
                         raise AuthenticationException("User is inactive.")
+                    request.state.user = userCache
 
             response = await call_next(request)
             time_end_second = time_module.time()

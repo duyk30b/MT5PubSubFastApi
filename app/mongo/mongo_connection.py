@@ -10,6 +10,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.mongo.models.setting_model import SettingModel
 from app.mongo.mongo_config import mongo_settings
 from app.mongo.mongo_model import MongoModel
+from app.setting import settings
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ class MongoDBConnectionBase:
             try:
                 self.client = AsyncMongoClient(
                     mongo_settings.mongo_uri,
-                    tlsCAFile=certifi.where(),
+                    tlsCAFile=settings.ENV == "production" and certifi.where() or None,
                     serverSelectionTimeoutMS=5000,  # timeout tìm primary
                     connectTimeoutMS=30000,  # timeout khi mở TCP
                     socketTimeoutMS=30000,  # timeout query

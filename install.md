@@ -74,18 +74,24 @@ net stop Redis
 sc delete Redis
 ```
 
-## 8. Install uv and app
+## 8. Install MT5
+- Install .exe
+- Copy C:\Program Files\MetaTrader 5 => C:\Programs\MetaTrader5\instance01
+- Đăng nhập các tài khoản vào các instance
+- ***IMPORTANT*** Cài đặt MT5 => Tools > Options > Experts > Allow algorithmic trading
+
+## 9. Install uv and fastapi
 - Clone git vào ở thư mục: C:\Projects\MT5PubSubFastApi> 
 - Chạy uv: `uv sync --reinstall --frozen`
 
-## 9. Install Task Scheduler
+## 10. Install Task Scheduler
 - Power shell
 ```
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & "C:\Projects\MT5PubSubFastApi\scripts\start_fastapi.ps1"
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & "C:\Projects\MT5PubSubFastApi\scripts\start_nginx.ps1"
 ```
 
-## 10. When upgrade
+## 11. When upgrade
 - cd C:\Projects\MT5PubSubFastApi
 - `make production-upgrade`
 - Restart windows => Auto restart app

@@ -5,10 +5,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.api_setting.setting_request import SettingUpsertBody
 from app.api.api_setting.setting_service import SettingService
+from app.core.guard import guard_root, guard_user
 from app.depends.request_depends import RequestDepends, RequestState
 from app.postgres.postgres_connection import PostgresConnection
 
-setting_controller = APIRouter(prefix="/setting", tags=["Setting"])
+setting_controller = APIRouter(
+    prefix="/setting",
+    tags=["Setting"],
+    dependencies=[Depends(guard_user)],
+)
 setting_service = SettingService()
 
 
@@ -21,7 +26,10 @@ async def setting_list(
     return data
 
 
-@setting_controller.post("/upsert")
+@setting_controller.post(
+    "/upsert",
+    dependencies=[Depends(guard_root)],
+)
 async def setting_upsert(
     body: SettingUpsertBody,
     db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)],
@@ -30,7 +38,10 @@ async def setting_upsert(
     return data
 
 
-@setting_controller.post("/destroy/{setting_id}")
+@setting_controller.post(
+    "/destroy/{setting_id}",
+    dependencies=[Depends(guard_root)],
+)
 async def setting_destroy(
     setting_id: int, db: Annotated[AsyncSession, Depends(PostgresConnection.get_db)]
 ) -> dict[str, Any]:

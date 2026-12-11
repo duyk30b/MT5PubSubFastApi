@@ -1,8 +1,14 @@
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-user_role_controller = APIRouter(prefix="/user_role", tags=["UserRole"])
+from app.core.guard import guard_root
+
+user_role_controller = APIRouter(
+    prefix="/user_role",
+    tags=["UserRole"],
+    dependencies=[Depends(guard_root)],
+)
 
 
 @user_role_controller.get("/pagination")

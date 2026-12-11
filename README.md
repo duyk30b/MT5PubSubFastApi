@@ -70,6 +70,7 @@ from app.postgres.entities.setting_entity import SettingEntity  # type: ignore #
 ### c. Run migrate generate
 - Use make with env
   `make alembic-dev ARGS="revision --autogenerate -m 'demo_version'"`
+  `make alembic-dev ARGS="upgrade head"`
 - Generate
   `alembic revision --autogenerate -m "demo_version"`
 - Get SQL

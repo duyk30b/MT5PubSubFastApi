@@ -4,10 +4,15 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.api_role.role_service import RoleService
+from app.core.guard import guard_root
 from app.depends.request_depends import RequestDepends, RequestState
 from app.postgres.postgres_connection import PostgresConnection
 
-role_controller = APIRouter(prefix="/role", tags=["Role"])
+role_controller = APIRouter(
+    prefix="/role",
+    tags=["Role"],
+    dependencies=[Depends(guard_root)],
+)
 role_service = RoleService()
 
 

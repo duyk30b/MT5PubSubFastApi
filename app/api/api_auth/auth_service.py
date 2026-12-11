@@ -15,6 +15,7 @@ from app.depends.request_depends import RequestState
 from app.module.token_module import TokenModule, TokenPayload
 from app.postgres.entities.user_entity import UserType
 from app.postgres.repositories.user_repository import user_repository
+from app.redis.cache.user_data_cache import userDataCache
 from app.redis.cache.user_login_cache import userLoginCache
 
 
@@ -49,11 +50,15 @@ class AuthService:
             raise HTTPException(status_code=401, detail=str(exc)) from exc
 
         await userLoginCache.login(user.id, clientId, token_payload["loginTime"])
-
+        await userDataCache.set_user(
+            {"id": user.id, "userType": user.userType, "isActive": user.isActive}
+        )
         return {
             "user": {
                 "id": user.id,
                 "username": user.username,
+                "userType": user.userType,
+                "isActive": user.isActive,
             },
             "accessToken": accessToken["token"],
             "accessExp": accessToken["exp"],

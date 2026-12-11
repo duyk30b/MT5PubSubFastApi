@@ -1,12 +1,19 @@
 from typing import TypedDict
 
-from fastapi import HTTPException, Request
+from fastapi import Request
+
+
+class UserState(TypedDict):
+    id: int
+    userType: int
+    isActive: int
 
 
 class RequestState(TypedDict):
     clientId: str
     ip: str
     userId: int | None
+    user: UserState | None
 
 
 class RequestDepends:
@@ -16,11 +23,5 @@ class RequestDepends:
             "clientId": request.state.clientId,
             "ip": request.state.ip,
             "userId": request.state.userId,
+            "user": getattr(request.state, "user", None),
         }
-
-    @staticmethod
-    def require_auth(request: Request) -> int:
-        userId = request.state.userId
-        if not userId:
-            raise HTTPException(status_code=401, detail="Authentication required")
-        return userId
