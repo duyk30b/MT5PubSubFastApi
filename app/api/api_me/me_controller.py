@@ -3,7 +3,6 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.guard import guard_user
 from app.depends.request_depends import RequestDepends, RequestState
 from app.postgres.entities.user_entity import UserEntity
 from app.postgres.postgres_connection import PostgresConnection
@@ -11,7 +10,10 @@ from app.postgres.postgres_connection import PostgresConnection
 me_controller = APIRouter(
     prefix="/me",
     tags=["Me"],
-    dependencies=[Depends(guard_user)],
+    dependencies=[
+        Depends(RequestDepends.guard_token),
+        Depends(RequestDepends.guard_user),
+    ],
 )
 
 

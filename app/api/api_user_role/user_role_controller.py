@@ -2,12 +2,16 @@ from typing import Any
 
 from fastapi import APIRouter, Depends
 
-from app.core.guard import guard_root
+from app.depends.request_depends import RequestDepends
 
 user_role_controller = APIRouter(
     prefix="/user_role",
     tags=["UserRole"],
-    dependencies=[Depends(guard_root)],
+    dependencies=[
+        Depends(RequestDepends.guard_token),
+        Depends(RequestDepends.guard_user),
+        Depends(RequestDepends.guard_root),
+    ],
 )
 
 

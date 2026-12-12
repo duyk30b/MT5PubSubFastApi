@@ -9,14 +9,16 @@ from app.api.api_mt5_account.mt5_account_request import (
     Mt5AccountUpdateBody,
 )
 from app.api.api_mt5_account.mt5_account_service import Mt5AccountService
-from app.core.guard import guard_root, guard_user
 from app.depends.request_depends import RequestDepends, RequestState
 from app.postgres.postgres_connection import PostgresConnection
 
 mt5_account_controller = APIRouter(
     prefix="/mt5_account",
     tags=["MT5 Account"],
-    dependencies=[Depends(guard_user)],
+    dependencies=[
+        Depends(RequestDepends.guard_token),
+        Depends(RequestDepends.guard_user),
+    ],
 )
 mt5_account_service = Mt5AccountService()
 
@@ -43,7 +45,9 @@ async def mt5_account_get_one(
     )
 
 
-@mt5_account_controller.post("/create", dependencies=[Depends(guard_root)])
+@mt5_account_controller.post(
+    "/create", dependencies=[Depends(RequestDepends.guard_root)]
+)
 async def mt5_account_create(
     body: Mt5AccountCreateBody,
     state: Annotated[RequestState, Depends(RequestDepends.state)],
@@ -56,7 +60,7 @@ async def mt5_account_create(
 
 
 @mt5_account_controller.post(
-    "/update/{mt5_account_id}", dependencies=[Depends(guard_root)]
+    "/update/{mt5_account_id}", dependencies=[Depends(RequestDepends.guard_root)]
 )
 async def mt5_account_update(
     mt5_account_id: int,

@@ -31,12 +31,8 @@ class UserDataCache(RedisBase):
         await self._delete(_key_user(userId))
 
     async def warm_up(self, users: list[UserCached]) -> None:
-        if not users:
-            return
-        async with self._pipeline() as pipe:
-            for u in users:
-                pipe.set(_key_user(u["id"]), json.dumps(u, ensure_ascii=False))
-            await pipe.execute()
+        for user in users:
+            await self.set_user(user)
 
 
 userDataCache = UserDataCache()

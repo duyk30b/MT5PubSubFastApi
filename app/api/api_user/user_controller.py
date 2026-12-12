@@ -5,14 +5,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.api_user.user_request import UserCreateBody, UserUpdateBody
 from app.api.api_user.user_service import UserService
-from app.core.guard import guard_root
 from app.depends.request_depends import RequestDepends, RequestState
 from app.postgres.postgres_connection import PostgresConnection
 
 user_controller = APIRouter(
     prefix="/user",
     tags=["User"],
-    dependencies=[Depends(guard_root)],
+    dependencies=[
+        Depends(RequestDepends.guard_token),
+        Depends(RequestDepends.guard_user),
+        Depends(RequestDepends.guard_root),
+    ],
 )
 user_service = UserService()
 
