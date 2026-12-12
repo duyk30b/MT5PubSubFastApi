@@ -13,7 +13,6 @@ setting_controller = APIRouter(
     tags=["Setting"],
     dependencies=[
         Depends(RequestDepends.guard_token),
-        Depends(RequestDepends.guard_user),
     ],
 )
 setting_service = SettingService()

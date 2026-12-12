@@ -12,7 +12,6 @@ mt5_program_controller = APIRouter(
     tags=["MT5 Program"],
     dependencies=[
         Depends(RequestDepends.guard_token),
-        Depends(RequestDepends.guard_user),
         Depends(RequestDepends.guard_root),
     ],
 )

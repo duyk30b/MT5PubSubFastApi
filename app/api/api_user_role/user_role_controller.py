@@ -9,7 +9,6 @@ user_role_controller = APIRouter(
     tags=["UserRole"],
     dependencies=[
         Depends(RequestDepends.guard_token),
-        Depends(RequestDepends.guard_user),
         Depends(RequestDepends.guard_root),
     ],
 )

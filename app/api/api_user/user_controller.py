@@ -13,7 +13,6 @@ user_controller = APIRouter(
     tags=["User"],
     dependencies=[
         Depends(RequestDepends.guard_token),
-        Depends(RequestDepends.guard_user),
         Depends(RequestDepends.guard_root),
     ],
 )

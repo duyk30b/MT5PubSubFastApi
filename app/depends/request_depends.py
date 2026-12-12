@@ -39,7 +39,7 @@ class RequestDepends:
     ):
         accessToken = credentials.credentials
         if not accessToken:
-            raise AuthenticationException("Access token is missing")
+            raise AuthenticationException("Forbidden: Access token is missing")
 
         payload = TokenModule.decode_access_token(accessToken)
         userId: int = payload["data"]["userId"]
@@ -48,26 +48,20 @@ class RequestDepends:
         request.state.userId = userId
 
         if tokenClientId != request.state.clientId:
-            raise AuthenticationException(
-                "Token invalid: ClientID does not match token."
-            )
+            raise AuthenticationException("Forbidden: Client invalid.")
 
         if not await userLoginCache.check_client(
             userId, request.state.clientId, tokenLoginTime
         ):
-            raise AuthenticationException("Token invalid: Token revoked.")
+            raise AuthenticationException("Forbidden: Token revoked.")
 
         userCache = await userDataCache.get_user(userId)
-        if not userCache or not userCache["isActive"]:
-            raise AuthenticationException("User is inactive.")
-        request.state.user = userCache
+        if not userCache:
+            raise AuthenticationException("Forbidden: User not found.")
 
-    @staticmethod
-    async def guard_user(request: Request):
-        if not getattr(request.state, "user", None):
-            raise AuthenticationException("Forbidden: User is not found.")
-        if not request.state.user["isActive"]:
+        if not userCache["isActive"]:
             raise AuthenticationException("Forbidden: User is inactive.")
+        request.state.user = userCache
 
     @staticmethod
     async def guard_root(request: Request):

@@ -17,7 +17,6 @@ mt5_account_controller = APIRouter(
     tags=["MT5 Account"],
     dependencies=[
         Depends(RequestDepends.guard_token),
-        Depends(RequestDepends.guard_user),
     ],
 )
 mt5_account_service = Mt5AccountService()
