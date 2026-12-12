@@ -172,7 +172,13 @@ async def main(program_name: str):
                 }
                 tickets_followed: set[int] = set()
 
-                def _ticket_from_comment(comment: str) -> int | None:
+                PREFIX = f"{mt5_account_master['id']}_"
+
+                def _ticket_from_comment(
+                    comment: str, prefix: str = PREFIX
+                ) -> int | None:
+                    if not comment.startswith(prefix):
+                        return None
                     ticket_suffix = comment.rsplit("_", 1)[-1]
                     if not ticket_suffix.isdigit():
                         return None
@@ -214,7 +220,7 @@ async def main(program_name: str):
                         await MT5Library.close(
                             mt5_client=mt5_client,
                             position=position_follower,
-                            comment=f"{ticket}",
+                            comment=f"{PREFIX}{ticket}",
                         )
                         await MT5ProgramCache.program_log_push(
                             program_name,
@@ -294,14 +300,14 @@ async def main(program_name: str):
                                 mt5_client=mt5_client,
                                 symbol=symbol_follower,
                                 volume=volume_follower,
-                                comment=f"{ticket}",
+                                comment=f"{PREFIX}{ticket}",
                             )
                         elif position_type == "Sell":
                             await MT5Library.open_sell(
                                 mt5_client=mt5_client,
                                 symbol=symbol_follower,
                                 volume=volume_follower,
-                                comment=f"{ticket}",
+                                comment=f"{PREFIX}{ticket}",
                             )
 
                         comment_master = position_master.get("comment", "")
